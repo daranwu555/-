@@ -5,6 +5,13 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
+import android.graphics.Typeface;
+import android.widget.Switch;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
@@ -31,7 +38,12 @@ public class MainActivity extends Activity {
     private View rateRow;
     private boolean twd, rateManual, settingRate;
     private SharedPreferences prefs;
-    private boolean fetching;
+    private boolean fetching, fetchingStats, range95, useBeta;
+    private Stats stats;
+    private Switch useBetaSwitch;
+    private TextView soxlLev, usdSoxxCap, rng1, rng2, rangeNote, betaNote, betaSoxl, r2Soxl, betaUsd, r2Usd, betaDj, r2Dj;
+    private TextView vSoxxLo, vSoxxHi, vSoxlLo, vSoxlHi, vUsdSLo, vUsdSHi, vDjLo, vDjHi, vUsdDLo, vUsdDHi;
+    private double soxxLo = Double.NaN, soxxHi = Double.NaN, djLo = Double.NaN, djHi = Double.NaN;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,6 +65,38 @@ public class MainActivity extends Activity {
         soxlShares = findViewById(R.id.soxlShares);
         usdSoxxShares = findViewById(R.id.usdSoxxShares);
         usdShares = findViewById(R.id.usdShares);
+        soxlLev = findViewById(R.id.soxlLev);
+        usdSoxxCap = findViewById(R.id.usdSoxxCap);
+        rng1 = findViewById(R.id.rng1);
+        rng2 = findViewById(R.id.rng2);
+        rangeNote = findViewById(R.id.rangeNote);
+        betaNote = findViewById(R.id.betaNote);
+        betaSoxl = findViewById(R.id.betaSoxl);
+        r2Soxl = findViewById(R.id.r2Soxl);
+        betaUsd = findViewById(R.id.betaUsd);
+        r2Usd = findViewById(R.id.r2Usd);
+        betaDj = findViewById(R.id.betaDj);
+        r2Dj = findViewById(R.id.r2Dj);
+        vSoxxLo = findViewById(R.id.vSoxxLo);
+        vSoxxHi = findViewById(R.id.vSoxxHi);
+        vSoxlLo = findViewById(R.id.vSoxlLo);
+        vSoxlHi = findViewById(R.id.vSoxlHi);
+        vUsdSLo = findViewById(R.id.vUsdSLo);
+        vUsdSHi = findViewById(R.id.vUsdSHi);
+        vDjLo = findViewById(R.id.vDjLo);
+        vDjHi = findViewById(R.id.vDjHi);
+        vUsdDLo = findViewById(R.id.vUsdDLo);
+        vUsdDHi = findViewById(R.id.vUsdDHi);
+        useBetaSwitch = findViewById(R.id.useBeta);
+        stats = Stats.load(prefs);
+        range95 = prefs.getBoolean("range95", false);
+        useBeta = prefs.getBoolean("useBeta", true);
+        useBetaSwitch.setChecked(useBeta);
+        useBetaSwitch.setOnCheckedChangeListener((b, on) -> { useBeta = on; calc(); });
+        rng1.setOnClickListener(v -> setRange(false));
+        rng2.setOnClickListener(v -> setRange(true));
+        findViewById(R.id.applyLo).setOnClickListener(v -> applyScenario(soxxLo, djLo));
+        findViewById(R.id.applyHi).setOnClickListener(v -> applyScenario(soxxHi, djHi));
         fields = new EditText[] {soxxPrev, soxlPrev, djPrev, usdPrev, soxxEst, djEst, amount};
         result = findViewById(R.id.result);
         soxlChg = findViewById(R.id.soxlChg);
@@ -90,13 +134,16 @@ public class MainActivity extends Activity {
         curTwd.setOnClickListener(v -> setCurrency(true));
         curUsd.setOnClickListener(v -> setCurrency(false));
         setCurrency(twd);
-        findViewById(R.id.refresh).setOnClickListener(v -> { rateManual = false; fetch(); });
+        setRange(range95);
+        showStats();
+        findViewById(R.id.refresh).setOnClickListener(v -> { rateManual = false; fetch(); fetchStats(); });
         findViewById(R.id.soxxMinus).setOnClickListener(v -> step(soxxPrev, soxxEst, -0.005));
         findViewById(R.id.soxxPlus).setOnClickListener(v -> step(soxxPrev, soxxEst, 0.005));
         findViewById(R.id.djMinus).setOnClickListener(v -> step(djPrev, djEst, -0.005));
         findViewById(R.id.djPlus).setOnClickListener(v -> step(djPrev, djEst, 0.005));
         calc();
         fetch();
+        fetchStats();
     }
 
     @Override
@@ -104,7 +151,7 @@ public class MainActivity extends Activity {
         super.onPause();
         SharedPreferences.Editor e = prefs.edit();
         for (int i = 0; i < fields.length; i++) e.putString(KEYS[i], fields[i].getText().toString());
-        e.putString("rate", rate.getText().toString()).putBoolean("twd", twd).putBoolean("rateManual", rateManual);
+        e.putString("rate", rate.getText().toString()).putBoolean("twd", twd).putBoolean("rateManual", rateManual).putBoolean("range95", range95).putBoolean("useBeta", useBeta);
         e.apply();
     }
 
@@ -156,14 +203,121 @@ public class MainActivity extends Activity {
         setEst(est, Math.max((c > 0 ? c : a) + a * pct, 0.01));
     }
 
+    private double levSoxl() {
+        return useBeta && stats != null ? stats.betaSoxl : 3;
+    }
+
+    private double levUsdSoxx() {
+        return useBeta && stats != null ? stats.betaUsd : 2;
+    }
+
     private void calc() {
         double rSoxx = change(soxxPrev, soxxEst, soxxChg);
         double rDj = change(djPrev, djEst, djChg);
         double budget = budgetUsd();
-        show(result, soxlChg, soxlShares, num(soxlPrev), 3, rSoxx, budget);
-        show(resultUsdSoxx, usdSoxxChg, usdSoxxShares, num(usdPrev), 2, rSoxx, budget);
+        boolean cal = useBeta && stats != null;
+        soxlLev.setText(cal ? String.format(Locale.US, "%.2f× 實際倍數", levSoxl()) : "3× 槓桿");
+        usdSoxxCap.setText(cal ? String.format(Locale.US, "以 SOXX 推算 · %.2f×", levUsdSoxx()) : "以 SOXX 推算");
+        show(result, soxlChg, soxlShares, num(soxlPrev), levSoxl(), rSoxx, budget);
+        show(resultUsdSoxx, usdSoxxChg, usdSoxxShares, num(usdPrev), levUsdSoxx(), rSoxx, budget);
         show(resultUsd, usdChg, usdShares, num(usdPrev), 2, rDj, budget);
         hint.setVisibility(Double.isNaN(rSoxx) && Double.isNaN(rDj) ? View.VISIBLE : View.GONE);
+        updateRange(budget);
+    }
+
+    private void setRange(boolean wide) {
+        range95 = wide;
+        rng1.setBackgroundResource(wide ? 0 : R.drawable.seg_on);
+        rng2.setBackgroundResource(wide ? R.drawable.seg_on : 0);
+        calc();
+    }
+
+    private void applyScenario(double soxx, double dj) {
+        if (soxx > 0) setEst(soxxEst, soxx);
+        if (dj > 0) setEst(djEst, dj);
+    }
+
+    /** 價格在上、說明在下的兩行文字。 */
+    private CharSequence cell(String main, String sub, int subColor) {
+        SpannableStringBuilder b = new SpannableStringBuilder(main);
+        int start = b.length();
+        b.append("\n").append(sub);
+        b.setSpan(new RelativeSizeSpan(0.76f), start, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        b.setSpan(new ForegroundColorSpan(subColor), start, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        b.setSpan(new StyleSpan(Typeface.NORMAL), start, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return b;
+    }
+
+    private void updateRange(double budget) {
+        soxxLo = soxxHi = djLo = djHi = Double.NaN;
+        TextView[] all = {vSoxxLo, vSoxxHi, vSoxlLo, vSoxlHi, vUsdSLo, vUsdSHi, vDjLo, vDjHi, vUsdDLo, vUsdDHi};
+        for (TextView t : all) t.setText("—");
+        if (stats == null) return;
+        double z = range95 ? 1.96 : 1.0;
+        double rs = z * stats.sigmaSoxx, rd = z * stats.sigmaDj;
+        double a = num(soxxPrev), d = num(djPrev);
+        if (a > 0) {
+            soxxLo = a * (1 - rs);
+            soxxHi = a * (1 + rs);
+            vSoxxLo.setText(cell(money(soxxLo), String.format(Locale.US, "%+.2f%%", -rs * 100), getColor(R.color.down)));
+            vSoxxHi.setText(cell(money(soxxHi), String.format(Locale.US, "%+.2f%%", rs * 100), getColor(R.color.up)));
+            etfCell(vSoxlLo, num(soxlPrev), levSoxl(), -rs, budget);
+            etfCell(vSoxlHi, num(soxlPrev), levSoxl(), rs, budget);
+            etfCell(vUsdSLo, num(usdPrev), levUsdSoxx(), -rs, budget);
+            etfCell(vUsdSHi, num(usdPrev), levUsdSoxx(), rs, budget);
+        }
+        if (d > 0) {
+            djLo = d * (1 - rd);
+            djHi = d * (1 + rd);
+            vDjLo.setText(cell(money(djLo), String.format(Locale.US, "%+.2f%%", -rd * 100), getColor(R.color.down)));
+            vDjHi.setText(cell(money(djHi), String.format(Locale.US, "%+.2f%%", rd * 100), getColor(R.color.up)));
+            etfCell(vUsdDLo, num(usdPrev), 2, -rd, budget);
+            etfCell(vUsdDHi, num(usdPrev), 2, rd, budget);
+        }
+    }
+
+    private void etfCell(TextView t, double prev, double lev, double r, double budget) {
+        if (!(prev > 0)) return;
+        double lr = Math.max(lev * r, -1);
+        double v = prev * (1 + lr);
+        String sub = budget > 0 && v > 0 ? String.format(Locale.US, "%,d 股", (long) Math.floor(budget / v)) : String.format(Locale.US, "%+.2f%%", lr * 100);
+        t.setText(cell(money(v), sub, getColor(r < 0 ? R.color.down : R.color.up)));
+    }
+
+    private void showStats() {
+        if (stats == null) {
+            betaSoxl.setText("—");
+            betaUsd.setText("—");
+            betaDj.setText("2.00×");
+            r2Dj.setText("設計倍數（無指數歷史資料）");
+            return;
+        }
+        betaSoxl.setText(String.format(Locale.US, "%.2f×", stats.betaSoxl));
+        r2Soxl.setText(String.format(Locale.US, "相關度 %.1f%%", stats.r2Soxl * 100));
+        betaUsd.setText(String.format(Locale.US, "%.2f×", stats.betaUsd));
+        r2Usd.setText(String.format(Locale.US, "相關度 %.1f%%", stats.r2Usd * 100));
+        betaDj.setText("2.00×");
+        r2Dj.setText("設計倍數（無指數歷史資料）");
+        rangeNote.setText(String.format(Locale.US, "依近 %d 個交易日的每日波動估算（SOXX 一日標準差 %.2f%%）。「一般」約 68%% 的交易日漲跌落在此範圍內，「極端」約 95%%。道瓊指數沒有公開歷史資料，以 USD 波動 ÷ 2 估算。", Stats.WINDOW, stats.sigmaSoxx * 100));
+        betaNote.setText(String.format(Locale.US, "Yahoo Finance 日線 · 截至 %s · 近 %d 個交易日。倍數是每日漲跌對 SOXX 的回歸係數，會隨時間變動。SOXL 通常非常接近 3 倍；USD 追蹤的指數與 SOXX 不同，偏離 2 倍較多，相關度也較低。", stats.asOf, Stats.WINDOW));
+        calc();
+    }
+
+    private void fetchStats() {
+        if (fetchingStats) return;
+        fetchingStats = true;
+        new Thread(() -> {
+            try {
+                Stats s = Stats.fetch();
+                s.save(prefs);
+                runOnUiThread(() -> { fetchingStats = false; stats = s; showStats(); });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    fetchingStats = false;
+                    if (stats == null) rangeNote.setText("無法下載歷史資料，請確認網路後按右上角更新。");
+                });
+            }
+        }).start();
     }
 
     private double change(EditText prev, EditText est, TextView label) {

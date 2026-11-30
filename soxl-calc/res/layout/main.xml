@@ -11,7 +11,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card" android:paddingLeft="18dp" android:paddingRight="18dp" android:paddingTop="16dp" android:paddingBottom="16dp" android:layout_marginTop="18dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SOXL" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/soxl" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:text="3× 槓桿" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/sub" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/soxlLev" android:layout_marginLeft="6dp" android:text="3× 槓桿" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/sub" />
                 <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                 <TextView android:id="@+id/soxlChg" style="@style/Pill" android:text="0.00%" />
             </LinearLayout>
@@ -27,7 +27,7 @@
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp" android:baselineAligned="false">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingRight="12dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="以 SOXX 推算" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/sub" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/usdSoxxCap" android:text="以 SOXX 推算" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/sub" />
                     <TextView android:id="@+id/resultUsdSoxx" style="@style/Price" android:layout_width="match_parent" android:layout_marginTop="6dp" android:text="—" android:textSize="34sp" android:textColor="@color/usd" />
                     <TextView android:id="@+id/usdSoxxChg" style="@style/Pill" android:layout_marginTop="8dp" android:text="0.00%" />
                     <TextView android:id="@+id/usdSoxxShares" style="@style/Shares" android:layout_width="match_parent" android:layout_marginTop="8dp" android:text="" />
@@ -94,6 +94,105 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+        <TextView style="@style/SectionHeader" android:text="波動區間" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/group">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_margin="12dp" android:padding="2dp" android:background="@drawable/seg">
+                <TextView android:id="@+id/rng1" style="@style/Seg" android:layout_width="0dp" android:layout_weight="1" android:text="一般 · 68%" />
+                <TextView android:id="@+id/rng2" style="@style/Seg" android:layout_width="0dp" android:layout_weight="1" android:text="極端 · 95%" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="10dp" android:paddingBottom="4dp">
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1.1" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="下跌情境" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/down" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="上漲情境" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="@color/up" />
+            </LinearLayout>
+            <LinearLayout style="@style/Row" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="SOXX" android:textColor="@color/text" android:textStyle="bold" />
+                    <TextView style="@style/RowSub" android:text="漲跌幅" />
+                </LinearLayout>
+                <TextView android:id="@+id/vSoxxLo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/vSoxxHi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="SOXL" android:textColor="@color/soxl" android:textStyle="bold" />
+                    <TextView style="@style/RowSub" android:text="3× 槓桿" />
+                </LinearLayout>
+                <TextView android:id="@+id/vSoxlLo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/vSoxlHi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="USD" android:textColor="@color/usd" android:textStyle="bold" />
+                    <TextView style="@style/RowSub" android:text="以 SOXX 推算" />
+                </LinearLayout>
+                <TextView android:id="@+id/vUsdSLo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/vUsdSHi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="道瓊半導體" android:textColor="@color/text" android:textStyle="bold" />
+                    <TextView style="@style/RowSub" android:text="漲跌幅" />
+                </LinearLayout>
+                <TextView android:id="@+id/vDjLo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/vDjHi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="USD" android:textColor="@color/usd" android:textStyle="bold" />
+                    <TextView style="@style/RowSub" android:text="以道瓊推算" />
+                </LinearLayout>
+                <TextView android:id="@+id/vUsdDLo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/vUsdDHi" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="right" android:text="—" android:textSize="17sp" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textColor="@color/text" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/applyLo" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="帶入下跌情境" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textColor="@color/accent" android:background="@drawable/press" android:clickable="true" android:focusable="true" />
+                <View android:layout_width="1px" android:layout_height="match_parent" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:background="@color/separator" />
+                <TextView android:id="@+id/applyHi" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="帶入上漲情境" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textColor="@color/accent" android:background="@drawable/press" android:clickable="true" android:focusable="true" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/rangeNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingLeft="16dp" android:paddingRight="16dp" android:layout_marginTop="8dp" android:lineSpacingExtra="3dp" android:text="正在下載歷史資料…" android:textSize="13sp" android:textColor="@color/sub" />
+        <TextView style="@style/SectionHeader" android:text="實際倍數" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/group">
+            <LinearLayout style="@style/Row" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="SOXL 對 SOXX" />
+                    <TextView android:id="@+id/r2Soxl" style="@style/RowSub" android:text="相關度 —" />
+                </LinearLayout>
+                <TextView android:id="@+id/betaSoxl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum" android:textColor="@color/text" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="USD 對 SOXX" />
+                    <TextView android:id="@+id/r2Usd" style="@style/RowSub" android:text="相關度 —" />
+                </LinearLayout>
+                <TextView android:id="@+id/betaUsd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum" android:textColor="@color/text" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row" android:paddingRight="16dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="USD 對道瓊半導體" />
+                    <TextView android:id="@+id/r2Dj" style="@style/RowSub" android:text="設計倍數" />
+                </LinearLayout>
+                <TextView android:id="@+id/betaDj" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="20sp" android:fontFamily="sans-serif-medium" android:fontFeatureSettings="tnum" android:textColor="@color/text" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowLabel" android:text="推算使用實際倍數" />
+                    <TextView style="@style/RowSub" android:text="套用於 SOXL 與以 SOXX 推算的 USD" />
+                </LinearLayout>
+                <Switch android:id="@+id/useBeta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:thumbTint="#FFFFFF" android:trackTint="@color/track" android:trackTintMode="src_over" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/betaNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingLeft="16dp" android:paddingRight="16dp" android:layout_marginTop="8dp" android:lineSpacingExtra="3dp" android:text="" android:textSize="13sp" android:textColor="@color/sub" />
         <TextView style="@style/SectionHeader" android:text="昨日收盤" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/group">
             <LinearLayout style="@style/Row" android:minHeight="50dp">
