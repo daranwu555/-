@@ -4,3 +4,8 @@ __pycache__/
 soxl-calc/build/
 soxl-calc/keystore.jks
 soxl-calc/*.idsig
+*.jks
+soxl-calc/render/build/
+soxl-calc/render/.gradle/
+soxl-calc/render/local.properties
+soxl-calc/render/.kotlin/
